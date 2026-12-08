@@ -1,9 +1,23 @@
-import { ActionButtons } from "./component/ActionButtons";
-import { HeaderLogo } from "./component/HeaderLogo";
-import { PhotoFrame } from "./component/PhotoFrame";
-import { SocialContacts } from "./component/SocialContacts";
+import { ActionButtons } from "../component/ActionButtons";
+import { HeaderLogo } from "../component/HeaderLogo";
+import { PhotoFrame } from "../component/PhotoFrame";
+import { SocialContacts } from "../component/SocialContacts";
 
-export default function Home() {
+interface HomeProps {
+  imageUrl?: string | null;
+  objectId?: string;
+}
+
+const FALLBACK_IMAGE = "/Images/placeholder/frame.png";
+
+export default function Home({ imageUrl, objectId }: HomeProps) {
+  const resolvedImageSrc =
+    imageUrl && imageUrl.trim().length > 0 ? imageUrl : FALLBACK_IMAGE;
+
+  const downloadFileName = objectId
+    ? `ourmemoirs-${objectId}.jpeg`
+    : "ourmemoirs-01-nov-2026.png";
+
   return (
     <main className="overflow-hidden min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-center items-center px-4 py-6 sm:px-6 sm:py-10 lg:px-12 selection:bg-primary/20">
       <div className="w-full max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-16 xl:gap-24">
@@ -18,17 +32,15 @@ export default function Home() {
           className="flex justify-center items-center w-full lg:w-auto my-2 lg:my-0"
         >
           <PhotoFrame
-            imageSrc="/Images/placeholder/frame.png"
+            imageSrc={resolvedImageSrc}
             alt="Captured Photobooth Frame"
           />
         </section>
 
-        {/* Right Section (Desktop) / Bottom Section (Mobile): Details and Actions */}
         <section
           aria-label="Photo Actions and Info"
           className="flex flex-col items-center text-center mt-5 lg:mt-0 gap-6 sm:gap-4 max-w-sm w-full"
         >
-          {/* Desktop Header: Visible only on desktop (>= lg) */}
           <div className="hidden lg:block mb-1">
             <HeaderLogo />
           </div>
@@ -53,8 +65,8 @@ export default function Home() {
 
           {/* Download & Share Actions */}
           <ActionButtons
-            imageSrc="/Images/placeholder/frame.png"
-            downloadFileName="ourmemoirs-01-nov-2026.png"
+            imageSrc={resolvedImageSrc}
+            downloadFileName={downloadFileName}
             googleDriveUrl="https://drive.google.com"
           />
 
@@ -62,7 +74,9 @@ export default function Home() {
           <div className="mt-1 flex flex-col items-center gap-3">
             <div className="text-center text-xs sm:text-[13px] text-neutral-600 font-medium leading-snug">
               <p>Having Trouble or any suggestion?</p>
-              <p className="mt-0.5 font-semibold text-neutral-700">Contact Us!</p>
+              <p className="mt-0.5 font-semibold text-neutral-700">
+                Contact Us!
+              </p>
             </div>
 
             <SocialContacts
