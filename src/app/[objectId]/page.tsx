@@ -34,12 +34,12 @@ async function DynamicPhotoContent({
   const { objectId } = await params;
   const imageUrl = await fetchImageUrl(objectId);
 
-  return <Home objectId={objectId} imageUrl={imageUrl} />;
+  return <Home objectId={objectId} imageUrl={imageUrl} isLoading={false} />;
 }
 
 export default function Page({ params }: PageProps) {
   return (
-    <Suspense fallback={<Home />}>
+    <Suspense fallback={<Home isLoading />}>
       <DynamicPhotoContent params={params} />
     </Suspense>
   );

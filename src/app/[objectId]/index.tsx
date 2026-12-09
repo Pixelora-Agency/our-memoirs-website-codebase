@@ -6,11 +6,16 @@ import { SocialContacts } from "../component/SocialContacts";
 interface HomeProps {
   imageUrl?: string | null;
   objectId?: string;
+  isLoading?: boolean;
 }
 
 const FALLBACK_IMAGE = "/Images/placeholder/frame.png";
 
-export default function Home({ imageUrl, objectId }: HomeProps) {
+export default function Home({
+  imageUrl,
+  objectId,
+  isLoading = false,
+}: HomeProps) {
   const resolvedImageSrc =
     imageUrl && imageUrl.trim().length > 0 ? imageUrl : FALLBACK_IMAGE;
 
@@ -31,10 +36,23 @@ export default function Home({ imageUrl, objectId }: HomeProps) {
           aria-label="Photo Preview"
           className="flex justify-center items-center w-full lg:w-auto my-2 lg:my-0"
         >
-          <PhotoFrame
-            imageSrc={resolvedImageSrc}
-            alt="Captured Photobooth Frame"
-          />
+          {isLoading ? (
+            <div
+              aria-busy="true"
+              aria-label="Loading photo frame"
+              className="w-[260px] sm:w-[320px] lg:w-[360px] aspect-[3/4] rounded-2xl bg-neutral-200/90 animate-pulse flex flex-col items-center justify-center gap-3 shadow-xs border border-neutral-300/70"
+            >
+              <div className="h-8 w-8 rounded-full border-3 border-primary border-t-transparent animate-spin" />
+              <span className="text-xs sm:text-sm font-medium text-neutral-600">
+                Loading your photo...
+              </span>
+            </div>
+          ) : (
+            <PhotoFrame
+              imageSrc={resolvedImageSrc}
+              alt="Captured Photobooth Frame"
+            />
+          )}
         </section>
 
         <section
@@ -64,11 +82,18 @@ export default function Home({ imageUrl, objectId }: HomeProps) {
           </div>
 
           {/* Download & Share Actions */}
-          <ActionButtons
-            imageSrc={resolvedImageSrc}
-            downloadFileName={downloadFileName}
-            googleDriveUrl="https://drive.google.com"
-          />
+          {isLoading ? (
+            <div className="w-full flex flex-col items-center gap-3 py-2">
+              <div className="h-11 w-full rounded-full bg-neutral-200 animate-pulse" />
+              <div className="h-10 w-3/4 rounded-full bg-neutral-200 animate-pulse" />
+            </div>
+          ) : (
+            <ActionButtons
+              imageSrc={resolvedImageSrc}
+              downloadFileName={downloadFileName}
+              googleDriveUrl="https://drive.google.com"
+            />
+          )}
 
           {/* Help & Social Contacts Footer */}
           <div className="mt-1 flex flex-col items-center gap-3">
