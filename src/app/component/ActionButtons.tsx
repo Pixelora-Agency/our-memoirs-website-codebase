@@ -20,6 +20,14 @@ export function ActionButtons({
 }: ActionButtonsProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const getDateNow = () => {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+};
+
   const showToast = (message: string) => {
     setToastMessage(message);
     setTimeout(() => {
@@ -27,17 +35,27 @@ export function ActionButtons({
     }, 2800);
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     try {
+      const res = await fetch(imageSrc);
+      if (!res.ok) throw new Error("Failed to fetch image");
+
+      const blob = await res.blob();
+      const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "png";
+      const fileName = `${downloadFileName}-${getDateNow()}.${ext}`;
+
+      const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = imageSrc;
-      link.download = downloadFileName;
+      link.href = blobUrl;
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+
       showToast("Download started!");
     } catch {
-      window.open(imageSrc, "_blank");
+      window.open(imageSrc, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -151,17 +169,6 @@ export function ActionButtons({
           <AppIcons.InstagramColor className="w-5 h-5" />
         </div>
       </button>
-
-      {/* Button 3: Google Drive Download */}
-      <a
-        href={googleDriveUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-full bg-[#E5E3E0] hover:bg-[#DDD9D5] active:scale-[0.98] text-neutral-800 transition-all duration-200 rounded-full py-3 px-5 flex items-center justify-center gap-2 text-sm md:text-[18px] font-semibold cursor-pointer shadow-2xs"
-      >
-        <AppIcons.GoogleDriveColor className="w-5 h-4 shrink-0" />
-        <span className="tracking-[-0.96px]">Google Drive Download</span>
-      </a>
     </div>
   );
 }

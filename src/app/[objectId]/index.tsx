@@ -1,3 +1,4 @@
+
 import { ActionButtons } from "../component/ActionButtons";
 import { HeaderLogo } from "../component/HeaderLogo";
 import { PhotoFrame } from "../component/PhotoFrame";
@@ -11,6 +12,7 @@ interface HomeProps {
 
 const FALLBACK_IMAGE = "/Images/placeholder/frame.png";
 
+
 export default function Home({
   imageUrl,
   objectId,
@@ -18,10 +20,6 @@ export default function Home({
 }: HomeProps) {
   const resolvedImageSrc =
     imageUrl && imageUrl.trim().length > 0 ? imageUrl : FALLBACK_IMAGE;
-
-  const downloadFileName = objectId
-    ? `ourmemoirs-${objectId}.jpeg`
-    : "ourmemoirs-01-nov-2026.png";
 
   return (
     <main className="overflow-hidden min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-center items-center px-4 py-6 sm:px-6 sm:py-10 lg:px-12 selection:bg-primary/20">
@@ -90,7 +88,7 @@ export default function Home({
           ) : (
             <ActionButtons
               imageSrc={resolvedImageSrc}
-              downloadFileName={downloadFileName}
+              downloadFileName="ourmemoirs"
               googleDriveUrl="https://drive.google.com"
             />
           )}
