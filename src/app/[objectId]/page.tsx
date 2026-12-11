@@ -5,7 +5,13 @@ interface PageProps {
   params: Promise<{ objectId: string }>;
 }
 
-async function fetchImageUrl(objectId: string): Promise<string | null> {
+interface GetImageResponse {
+  getUrl?: string | string[] | null;
+}
+
+async function fetchImageUrl(
+  objectId: string,
+): Promise<string | string[] | null> {
   if (!objectId) return null;
 
   const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
@@ -19,9 +25,10 @@ async function fetchImageUrl(objectId: string): Promise<string | null> {
 
     if (!res.ok) return null;
 
-    const data: { getUrl?: string } = await res.json();
+    const data = (await res.json()) as GetImageResponse;
     return data.getUrl ?? null;
-  } catch {
+  } catch (err) {
+    console.error("fetchImageUrl error:", err);
     return null;
   }
 }

@@ -1,28 +1,40 @@
-
 import { ActionButtons } from "../component/ActionButtons";
 import { HeaderLogo } from "../component/HeaderLogo";
 import { PhotoFrame } from "../component/PhotoFrame";
+import { SliderPhoto } from "../component/SliderPhoto";
 import { SocialContacts } from "../component/SocialContacts";
 
 interface HomeProps {
-  imageUrl?: string | null;
+  imageUrl?: string | string[] | null;
   objectId?: string;
   isLoading?: boolean;
 }
 
 const FALLBACK_IMAGE = "/Images/placeholder/frame.png";
 
+function normalizeImageUrls(imageUrl?: string | string[] | null): string[] {
+  if (!imageUrl) return [];
+
+  const rawList = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
+  return rawList
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
 
 export default function Home({
   imageUrl,
   objectId,
   isLoading = false,
 }: HomeProps) {
-  const resolvedImageSrc =
-    imageUrl && imageUrl.trim().length > 0 ? imageUrl : FALLBACK_IMAGE;
+  const imageUrls = normalizeImageUrls(imageUrl);
+  const resolvedImageSrc = imageUrls[0] ?? FALLBACK_IMAGE;
 
   return (
-    <main className="overflow-hidden min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-center items-center px-4 py-6 sm:px-6 sm:py-10 lg:px-12 selection:bg-primary/20">
+    <main
+      data-object-id={objectId}
+      className="overflow-hidden min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-center items-center px-4 py-6 sm:px-6 sm:py-10 lg:px-12 selection:bg-primary/20"
+    >
       <div className="w-full max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-16 xl:gap-24">
         {/* Mobile Header: Visible only on mobile/tablet (< lg) */}
         <header className="md:hidden w-full flex justify-center mb-4">
@@ -111,6 +123,12 @@ export default function Home({
           </div>
         </section>
       </div>
+
+      <SliderPhoto
+        frameSrc={imageUrls[0]}
+        images={imageUrls}
+        isLoading={isLoading}
+      />
     </main>
   );
 }
