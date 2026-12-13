@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Home from ".";
 
 interface PageProps {
@@ -16,12 +17,11 @@ async function fetchImageUrl(
 
   const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
   const url = new URL("/web/get-image", baseUrl);
+
   url.searchParams.set("object-id", objectId);
 
   try {
-    const res = await fetch(url.toString(), {
-      cache: "no-store",
-    });
+    const res = await fetch(url, { cache: "no-store" });
 
     if (!res.ok) return null;
 
@@ -33,15 +33,15 @@ async function fetchImageUrl(
   }
 }
 
-async function DynamicPhotoContent({
-  params,
-}: {
-  params: Promise<{ objectId: string }>;
-}) {
+async function DynamicPhotoContent({ params }: PageProps) {
   const { objectId } = await params;
   const imageUrl = await fetchImageUrl(objectId);
 
-  return <Home objectId={objectId} imageUrl={imageUrl} isLoading={false} />;
+  if (!imageUrl || (Array.isArray(imageUrl) && !imageUrl.length)) {
+    redirect("/");
+  }
+
+  return <Home objectId={objectId} imageUrl={imageUrl} />;
 }
 
 export default function Page({ params }: PageProps) {

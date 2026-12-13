@@ -29,10 +29,7 @@ export default function Home({
   isLoading = false,
 }: HomeProps) {
   const imageUrls = normalizeImageUrls(imageUrl);
-  if (!imageUrls[0]) {
-    redirect("../");
-  }
-  const resolvedImageSrc = imageUrls[0];
+  const resolvedImageSrc = imageUrls[0] ?? FALLBACK_IMAGE;
 
   return (
     <main
