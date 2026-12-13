@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { ActionButtons } from "../component/ActionButtons";
 import { HeaderLogo } from "../component/HeaderLogo";
 import { PhotoFrame } from "../component/PhotoFrame";
@@ -28,7 +29,10 @@ export default function Home({
   isLoading = false,
 }: HomeProps) {
   const imageUrls = normalizeImageUrls(imageUrl);
-  const resolvedImageSrc = imageUrls[0] ?? FALLBACK_IMAGE;
+  if (!imageUrls[0]) {
+    redirect("../");
+  }
+  const resolvedImageSrc = imageUrls[0];
 
   return (
     <main
